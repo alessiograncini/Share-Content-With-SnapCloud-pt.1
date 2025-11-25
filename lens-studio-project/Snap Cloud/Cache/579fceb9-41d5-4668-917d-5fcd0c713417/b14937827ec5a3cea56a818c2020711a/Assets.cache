@@ -1,0 +1,10 @@
+- !<AssetCache>
+  AssetFiles:
+    24236c56-57a7-4303-97ac-bb27d800f1fb: 579fceb9-41d5-4668-917d-5fcd0c713417/b14937827ec5a3cea56a818c2020711a/Data/supabase-edge-function.txt
+  Assets:
+    - !<BinAsset/24236c56-57a7-4303-97ac-bb27d800f1fb>
+      PackagePath: ""
+  SourceHash: b14937827ec5a3cea56a818c2020711a
+  FileHash: 7f498d4624c30160d8984701d306aa99
+  NativePackageItems:
+    []

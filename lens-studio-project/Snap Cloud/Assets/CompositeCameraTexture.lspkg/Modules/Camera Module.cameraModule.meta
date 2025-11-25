@@ -1,0 +1,16 @@
+- !<AssetImportMetadata/dbe351db-5f60-59de-1e55-f10c6336c055>
+  ImportedAssetIds:
+    CameraModule: !<reference> 66c281a1-30ab-40f3-aef8-9800130d2d84
+  ImporterName: CameraModuleImporter
+  PrimaryAsset: !<reference> 66c281a1-30ab-40f3-aef8-9800130d2d84
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    {}
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000

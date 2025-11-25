@@ -1,0 +1,642 @@
+import { RectangleButton } from 'SpectaclesUIKit.lspkg/Scripts/Components/Button/RectangleButton';
+import { SnapCloudRequirements } from '../Examples/SnapCloudRequirements';
+import { createClient } from 'SupabaseClient.lspkg/supabase-snapcloud';
+
+/**
+ * VideoCaptureUploader - Captures frames from Spectacles camera and uploads to Supabase storage
+ * This script handles Phase 1 of the video capture mission: asynchronous frame capture and upload
+ */
+@component
+export class VideoCaptureUploader extends BaseScriptComponent {
+
+  // Core Modules
+  private cameraModule: CameraModule = require('LensStudio:CameraModule');
+  private internetModule: InternetModule = require('LensStudio:InternetModule');
+
+  // Supabase Configuration
+  @input
+  @hint("Reference to SnapCloudRequirements for centralized Supabase configuration")
+  public snapCloudRequirements: SnapCloudRequirements;
+
+  @input
+  @hint("Supabase Storage bucket name for video frames")
+  public storageBucket: string = "specs-bucket";
+
+  // Camera Configuration - using string to avoid enum input issues
+  private cameraIdToUse: CameraModule.CameraId = CameraModule.CameraId.Default_Color;
+
+  @input
+  @hint("Image quality for JPEG compression (0-100)")
+  @widget(new SliderWidget(1, 100, 1))
+  public imageQuality: number = 75;
+
+  @input
+  @hint("Frames per second for continuous capture")
+  @widget(new SliderWidget(1, 30, 1))
+  public captureFrameRate: number = 10;
+
+  @input
+  @hint("Maximum recording duration in seconds")
+  @widget(new SliderWidget(1, 60, 1))
+  public maxRecordingDuration: number = 30;
+
+  // UI Components
+  @input
+  @hint("Button to start/stop recording")
+  public recordButton: RectangleButton;
+
+  @input
+  @hint("Text component to display status")
+  @allowUndefined
+  public statusText: Text;
+
+  @input
+  @hint("Image component to display captured frame preview")
+  @allowUndefined
+  public previewImage: Image;
+
+  // Debug Configuration
+  @input
+  @hint("Enable detailed debug logging")
+  public enableDebugLogs: boolean = true;
+
+  @input
+  @hint("Test with single frame capture before continuous")
+  public testSingleFrame: boolean = true;
+
+  // Private State
+  private isRecording: boolean = false;
+  private sessionId: string = "";
+  private frameCount: number = 0;
+  private recordingStartTime: number = 0;
+  private cameraTexture: Texture;
+  private cameraTextureProvider: CameraTextureProvider;
+  private frameRegistration: any; // EventRegistration type
+  private frameBuffer: Array<{ texture: Texture, timestamp: number }> = [];
+  private uploadQueue: Array<{ frameNumber: number, data: Uint8Array, timestamp: number }> = [];
+  private isUploading: boolean = false;
+
+  // Authentication tracking (like TableConnector)
+  private supabaseClient: any;
+  private uid: string;
+  private isAuthenticated: boolean = false;
+
+  onAwake() {
+    this.log("VideoCaptureUploader initializing...");
+
+    // Camera is already set as private property
+
+    // Validate requirements
+    if (!this.snapCloudRequirements) {
+      this.logError("SnapCloudRequirements not configured! Please assign in Inspector.");
+      return;
+    }
+
+    // Setup button handler
+    if (this.recordButton) {
+      this.recordButton.onTriggerUp.add(() => {
+        this.onRecordButtonPressed();
+      });
+    }
+
+    // Initialize camera and authentication on start
+    this.createEvent("OnStartEvent").bind(() => {
+      this.initializeSupabaseAuthentication();
+    });
+
+    // Cleanup on destroy
+    this.createEvent("OnDestroyEvent").bind(() => {
+      this.cleanup();
+    });
+
+    this.updateStatus("Ready to record");
+  }
+
+  /**
+   * Initialize Supabase authentication (like TableConnector)
+   */
+  private async initializeSupabaseAuthentication() {
+    this.log("=== AUTHENTICATION TEST START ===");
+
+    if (!this.snapCloudRequirements || !this.snapCloudRequirements.isConfigured()) {
+      this.logError("SnapCloudRequirements not configured");
+      return;
+    }
+
+    const supabaseProject = this.snapCloudRequirements.getSupabaseProject();
+    this.log(`Supabase URL: ${supabaseProject.url}`);
+
+    // Create Supabase client (same as TableConnector)
+    const options = {
+      realtime: {
+        heartbeatIntervalMs: 2500,
+      },
+    };
+
+    this.supabaseClient = createClient(
+      supabaseProject.url,
+      supabaseProject.publicToken,
+      options
+    );
+
+    this.log("Supabase client created");
+
+    if (this.supabaseClient) {
+      await this.signInUser();
+    }
+
+    // Initialize camera after authentication check
+    this.initializeCamera();
+  }
+
+  /**
+   * Sign in user using Snap Cloud authentication (like TableConnector)
+   */
+  private async signInUser() {
+    this.log("Attempting Snap Cloud authentication...");
+
+    try {
+      const { data, error } = await this.supabaseClient.auth.signInWithIdToken({
+        provider: 'snapchat',
+        token: '',
+      });
+
+      if (error) {
+        this.logError("Sign in error: " + JSON.stringify(error));
+        this.isAuthenticated = false;
+        this.log("❌ AUTHENTICATION STATUS: FAILED");
+      } else {
+        const { user, session } = data;
+        this.log("✅ AUTHENTICATION STATUS: SUCCESS");
+        this.log(`User ID: ${user?.id || 'undefined'}`);
+        this.log(`Session exists: ${session ? 'YES' : 'NO'}`);
+
+        if (user?.id) {
+          this.uid = user.id;
+          this.isAuthenticated = true;
+          this.log(`Authenticated as user: ${this.uid}`);
+        } else {
+          this.logError("User ID not found in authentication response");
+          this.isAuthenticated = false;
+        }
+      }
+    } catch (error) {
+      this.logError(`Authentication exception: ${error}`);
+      this.isAuthenticated = false;
+    }
+
+    this.log("=== AUTHENTICATION TEST END ===");
+    this.log(`Final authentication status: ${this.isAuthenticated ? 'AUTHENTICATED' : 'NOT AUTHENTICATED'}`);
+  }
+
+  /**
+   * Initialize camera request and texture
+   */
+  private initializeCamera() {
+    try {
+      this.log("Initializing camera...");
+
+      // Create camera request
+      const cameraRequest = CameraModule.createCameraRequest();
+      cameraRequest.cameraId = this.cameraIdToUse;
+
+      // Request camera texture
+      this.cameraTexture = this.cameraModule.requestCamera(cameraRequest);
+      this.cameraTextureProvider = this.cameraTexture.control as CameraTextureProvider;
+
+      // Show first frame in preview if available
+      if (this.previewImage && this.cameraTexture) {
+        this.previewImage.mainPass.baseTex = this.cameraTexture;
+      }
+
+      this.log("Camera initialized successfully");
+      this.updateStatus("Camera ready");
+
+    } catch (error) {
+      this.logError(`Failed to initialize camera: ${error}`);
+      this.updateStatus("Camera initialization failed");
+    }
+  }
+
+  /**
+   * Handle record button press - toggle recording
+   */
+  private onRecordButtonPressed() {
+    if (this.isRecording) {
+      this.stopRecording();
+    } else {
+      if (this.testSingleFrame) {
+        this.captureSingleFrame();
+      } else {
+        this.startRecording();
+      }
+    }
+  }
+
+  /**
+   * Capture a single frame for testing using continuous camera stream
+   */
+  private async captureSingleFrame() {
+    this.log("Capturing single test frame...");
+    this.updateStatus("Capturing frame...");
+
+    try {
+      // Ensure camera is initialized
+      if (!this.cameraTexture || !this.cameraTextureProvider) {
+        this.logError("Camera not initialized for single frame capture");
+        this.updateStatus("Camera not ready");
+        return;
+      }
+
+      // Generate session ID for this capture
+      this.sessionId = this.generateSessionId();
+
+      // Get current frame from the continuous stream
+      const currentTexture = this.cameraTexture;
+
+      this.log("Frame captured from continuous stream, preparing for upload...");
+
+      // Show in preview
+      if (this.previewImage) {
+        this.previewImage.mainPass.baseTex = currentTexture;
+      }
+
+      // Convert texture to uploadable data
+      const frameData = await this.textureToJPEG(currentTexture);
+
+      // Upload to Supabase
+      const uploadSuccess = await this.uploadFrameToSupabase(
+        this.sessionId,
+        0,
+        frameData,
+        Date.now()
+      );
+
+      if (uploadSuccess) {
+        this.log("Single frame uploaded successfully!");
+        this.updateStatus("Frame uploaded!");
+      } else {
+        this.logError("Failed to upload frame");
+        this.updateStatus("Upload failed");
+      }
+
+    } catch (error) {
+      this.logError(`Single frame capture failed: ${error}`);
+      this.updateStatus("Capture failed");
+    }
+  }
+
+  /**
+   * Start continuous frame recording
+   */
+  private startRecording() {
+    if (!this.cameraTextureProvider) {
+      this.logError("Camera not initialized");
+      return;
+    }
+
+    this.log("Starting continuous recording...");
+    this.isRecording = true;
+    this.sessionId = this.generateSessionId();
+    this.frameCount = 0;
+    this.recordingStartTime = Date.now();
+    this.frameBuffer = [];
+    this.uploadQueue = [];
+
+    this.updateStatus("Recording...");
+
+    // Calculate frame interval based on desired FPS
+    const frameInterval = 1000 / this.captureFrameRate;
+    let lastFrameTime = Date.now();
+
+    // Subscribe to camera frame updates
+    this.frameRegistration = this.cameraTextureProvider.onNewFrame.add((cameraFrame) => {
+      const currentTime = Date.now();
+
+      // Check if we should capture this frame based on FPS
+      if (currentTime - lastFrameTime >= frameInterval) {
+        lastFrameTime = currentTime;
+        this.processFrame(currentTime);
+      }
+
+      // Check max duration
+      if (currentTime - this.recordingStartTime >= this.maxRecordingDuration * 1000) {
+        this.stopRecording();
+      }
+    });
+  }
+
+  /**
+   * Process and queue a frame for upload
+   */
+  private async processFrame(timestamp: number) {
+    if (!this.isRecording || !this.cameraTexture) return;
+
+    this.frameCount++;
+
+    try {
+      // Convert texture to JPEG data
+      const frameData = await this.textureToJPEG(this.cameraTexture);
+
+      // Add to upload queue
+      this.uploadQueue.push({
+        frameNumber: this.frameCount,
+        data: frameData,
+        timestamp: timestamp
+      });
+
+      // Process upload queue
+      this.processUploadQueue();
+
+      // Update status
+      const duration = Math.floor((timestamp - this.recordingStartTime) / 1000);
+      this.updateStatus(`Recording: ${this.frameCount} frames (${duration}s)`);
+
+    } catch (error) {
+      this.logError(`Failed to process frame ${this.frameCount}: ${error}`);
+    }
+  }
+
+  /**
+   * Process the upload queue
+   */
+  private async processUploadQueue() {
+    if (this.isUploading || this.uploadQueue.length === 0) return;
+
+    this.isUploading = true;
+
+    while (this.uploadQueue.length > 0) {
+      const frame = this.uploadQueue.shift();
+      if (frame) {
+        await this.uploadFrameToSupabase(
+          this.sessionId,
+          frame.frameNumber,
+          frame.data,
+          frame.timestamp
+        );
+      }
+    }
+
+    this.isUploading = false;
+  }
+
+  /**
+   * Stop recording and finalize uploads
+   */
+  private async stopRecording() {
+    if (!this.isRecording) return;
+
+    this.log("Stopping recording...");
+    this.isRecording = false;
+
+    // Unsubscribe from frame updates
+    if (this.frameRegistration && this.cameraTextureProvider) {
+      this.cameraTextureProvider.onNewFrame.remove(this.frameRegistration);
+      this.frameRegistration = null;
+    }
+
+    // Wait for remaining uploads
+    this.updateStatus("Finalizing uploads...");
+    await this.processUploadQueue();
+
+    // Create metadata entry
+    await this.createSessionMetadata();
+
+    const duration = (Date.now() - this.recordingStartTime) / 1000;
+    this.log(`Recording complete: ${this.frameCount} frames in ${duration.toFixed(1)}s`);
+    this.updateStatus(`Complete: ${this.frameCount} frames uploaded`);
+  }
+
+  /**
+   * Convert texture to JPEG data
+   * Note: This is a simplified implementation - actual texture to JPEG conversion
+   * would require proper pixel reading and encoding
+   */
+  private async textureToJPEG(texture: Texture): Promise<Uint8Array> {
+    // Get texture dimensions
+    const width = texture.getWidth();
+    const height = texture.getHeight();
+
+    // Allocate buffer for RGBA pixels
+    const pixelCount = width * height * 4; // RGBA
+    const pixelData = new Uint8Array(pixelCount);
+
+    // Note: Direct pixel access from texture is complex in Lens Studio
+    // For now, we'll create a placeholder data structure
+    // In production, you'd need to render texture to a RenderTarget and read from there
+    for (let i = 0; i < pixelData.length; i++) {
+      pixelData[i] = Math.floor(Math.random() * 255); // Placeholder data
+    }
+
+    // For now, we'll create a simple placeholder JPEG header
+    // In production, you'd use a proper JPEG encoder library
+    const jpegData = this.encodeAsJPEG(pixelData, width, height);
+
+    return jpegData;
+  }
+
+  /**
+   * Simplified JPEG encoding (placeholder)
+   * In production, use a proper JPEG encoder
+   */
+  private encodeAsJPEG(pixelData: Uint8Array, width: number, height: number): Uint8Array {
+    // This is a placeholder - actual JPEG encoding would be more complex
+    // For now, return compressed pixel data
+    const quality = this.imageQuality / 100;
+    const compressedSize = Math.floor(pixelData.length * quality);
+    const compressed = new Uint8Array(compressedSize);
+
+    // Simple compression simulation
+    for (let i = 0; i < compressedSize; i++) {
+      compressed[i] = pixelData[Math.floor(i / quality)];
+    }
+
+    return compressed;
+  }
+
+  /**
+   * Upload frame to Supabase storage - simplified approach
+   */
+  private async uploadFrameToSupabase(
+    sessionId: string,
+    frameNumber: number,
+    data: Uint8Array,
+    timestamp: number
+  ): Promise<boolean> {
+    try {
+      // Log authentication status before upload
+      this.log("=== UPLOAD AUTHENTICATION CHECK ===");
+      this.log(`Authentication status: ${this.isAuthenticated ? 'AUTHENTICATED' : 'NOT AUTHENTICATED'}`);
+      this.log(`User ID: ${this.uid || 'undefined'}`);
+      this.log(`Supabase client exists: ${this.supabaseClient ? 'YES' : 'NO'}`);
+
+      const fileName = `${sessionId}/frame_${String(frameNumber).padStart(5, '0')}.jpg`;
+
+      // Simplified upload URL - direct to bucket
+      const uploadUrl = `${this.snapCloudRequirements.getSupabaseUrl()}/storage/v1/object/${this.storageBucket}/${fileName}`;
+
+      this.log(`Uploading frame ${frameNumber} to ${fileName}`);
+      this.log(`Upload URL: ${uploadUrl}`);
+
+      // Use Supabase client for upload (like working example)
+      if (!this.supabaseClient || !this.isAuthenticated) {
+        this.logError("Supabase client not initialized or not authenticated");
+        return false;
+      }
+
+      this.log("Using Supabase client for upload (like working example)");
+      this.log(`Data size: ${data.length} bytes`);
+      this.log(`Bucket: ${this.storageBucket}`);
+      this.log(`File path: ${fileName}`);
+
+      try {
+        const { data: uploadData, error } = await this.supabaseClient.storage
+          .from(this.storageBucket)
+          .upload(fileName, data.buffer, {
+            contentType: 'image/jpeg',
+            upsert: true
+          });
+
+        this.log("Upload request completed");
+
+        if (error) {
+          this.logError(`❌ Supabase client upload failed: ${JSON.stringify(error)}`);
+          return false;
+        } else {
+          this.log(`✅ Frame ${frameNumber} uploaded successfully using Supabase client!`);
+          this.log(`Upload data: ${JSON.stringify(uploadData)}`);
+
+          // Also track in database
+          await this.trackFrameInDatabase(sessionId, frameNumber, fileName, timestamp);
+
+          return true;
+        }
+      } catch (uploadError) {
+        this.logError(`❌ Upload exception: ${uploadError}`);
+        return false;
+      }
+
+    } catch (error) {
+      this.logError(`Failed to upload frame ${frameNumber}: ${error}`);
+      return false;
+    }
+  }
+
+  /**
+   * Track uploaded frame in database
+   */
+  private async trackFrameInDatabase(
+    sessionId: string,
+    frameNumber: number,
+    storagePath: string,
+    timestamp: number
+  ) {
+    try {
+      const url = `${this.snapCloudRequirements.getRestApiUrl()}frame_uploads`;
+
+      const body = JSON.stringify({
+        session_id: sessionId,
+        frame_number: frameNumber,
+        timestamp_ms: timestamp,
+        storage_path: storagePath
+      });
+
+      const response = await this.internetModule.fetch(url, {
+        method: 'POST',
+        headers: this.snapCloudRequirements.getSupabaseHeaders(),
+        body: body
+      });
+
+      if (response.status !== 201) {
+        this.logError(`Failed to track frame in database: ${response.status}`);
+      }
+
+    } catch (error) {
+      this.logError(`Database tracking failed: ${error}`);
+    }
+  }
+
+  /**
+   * Create session metadata in database
+   */
+  private async createSessionMetadata() {
+    try {
+      const url = `${this.snapCloudRequirements.getRestApiUrl()}video_sessions`;
+
+      const duration = Date.now() - this.recordingStartTime;
+
+      const body = JSON.stringify({
+        id: this.sessionId,
+        user_id: 'spectacles_user', // Would get actual user ID in production
+        status: 'uploaded',
+        frame_count: this.frameCount,
+        fps: this.captureFrameRate,
+        duration_ms: duration,
+        metadata: {
+          camera_id: this.cameraIdToUse,
+          quality: this.imageQuality,
+          bucket: this.storageBucket
+        }
+      });
+
+      const response = await this.internetModule.fetch(url, {
+        method: 'POST',
+        headers: this.snapCloudRequirements.getSupabaseHeaders(),
+        body: body
+      });
+
+      if (response.status === 201) {
+        this.log(`Session metadata created for ${this.sessionId}`);
+      } else {
+        this.logError(`Failed to create session metadata: ${response.status}`);
+      }
+
+    } catch (error) {
+      this.logError(`Session metadata creation failed: ${error}`);
+    }
+  }
+
+  /**
+   * Generate unique session ID
+   */
+  private generateSessionId(): string {
+    const timestamp = Date.now();
+    const random = Math.random().toString(36).substring(2, 9);
+    return `session_${timestamp}_${random}`;
+  }
+
+  /**
+   * Update status text
+   */
+  private updateStatus(message: string) {
+    if (this.statusText) {
+      this.statusText.text = message;
+    }
+    this.log(`Status: ${message}`);
+  }
+
+  /**
+   * Cleanup resources
+   */
+  private cleanup() {
+    if (this.frameRegistration && this.cameraTextureProvider) {
+      this.cameraTextureProvider.onNewFrame.remove(this.frameRegistration);
+      this.frameRegistration = null;
+    }
+    this.frameBuffer = [];
+    this.uploadQueue = [];
+  }
+
+  /**
+   * Logging helpers
+   */
+  private log(message: string) {
+    if (this.enableDebugLogs) {
+      print(`[VideoCaptureUploader] ${message}`);
+    }
+  }
+
+  private logError(message: string) {
+    print(`[VideoCaptureUploader] ERROR: ${message}`);
+  }
+}

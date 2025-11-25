@@ -1,0 +1,10 @@
+- !<AssetCache>
+  AssetFiles:
+    ffc75edd-4988-40ce-9563-b5a340cc231d: e851bdf3-ea93-45c6-adcd-d76c1ba9a1e1/4e389f1c32151344a1efd4a75285711c/Data/composite-stream-viewer.html
+  Assets:
+    - !<BinAsset/ffc75edd-4988-40ce-9563-b5a340cc231d>
+      PackagePath: ""
+  SourceHash: 4e389f1c32151344a1efd4a75285711c
+  FileHash: 7c3d28ac54d26af98fff668df9639694
+  NativePackageItems:
+    []

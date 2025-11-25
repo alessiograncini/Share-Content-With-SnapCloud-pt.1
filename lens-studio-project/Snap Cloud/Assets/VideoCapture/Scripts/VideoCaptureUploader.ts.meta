@@ -1,0 +1,83 @@
+- !<AssetImportMetadata/56eef0f1-e42e-4392-9948-55720d105abe>
+  ImportedAssetIds:
+    TypeScriptAsset: !<reference> 9bf8693d-aa7b-421b-a730-b28cb6e3ed39
+  ImporterName: TypeScriptAssetImporter
+  PrimaryAsset: !<reference> 9bf8693d-aa7b-421b-a730-b28cb6e3ed39
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    TypeScriptAsset: !<own> 539ecc5a-c520-47e9-a1ae-6aa6645517ec
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<TypeScriptAssetData/539ecc5a-c520-47e9-a1ae-6aa6645517ec>
+  SvgIcon: ""
+  SetupScript:
+    code: ""
+  Description: ""
+  VersionMajor: 0
+  VersionMinor: 0
+  VersionPatch: 0
+  ComponentUid: 9b35280f-3ddd-489b-8064-7fb8743bcd5a
+  ExportUid: 00000000-0000-0000-0000-000000000000
+  PackagePolicy: CanBeUnpacked
+  ScriptInputsHidden:
+    batchSize: false
+    buttonText: false
+    captureFrameRate: false
+    compositeTexture: false
+    enableDebugLogs: false
+    imageQuality: false
+    maxRecordingDuration: false
+    previewImage: false
+    recordButton: false
+    snapCloudRequirements: false
+    statusText: false
+    storageBucket: false
+    testSingleFrame: false
+    useCompositeTexture: false
+  ScriptTypesHidden:
+    {}
+  ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
+  DeclarationFile: !<reference> 00000000-0000-0000-0000-000000000000
+  Tags:
+    []
+  Attachments:
+    []
+  DefaultScriptInputs:
+    - snapCloudRequirements: !<MappingBased.AssignableType> 00000000-0000-0000-0000-000000000000
+      storageBucket: video-frames
+      batchSize: !<float> 3.000000
+      imageQuality: !<float> 75.000000
+      captureFrameRate: !<float> 10.000000
+      maxRecordingDuration: !<float> 30.000000
+      useCompositeTexture: false
+      compositeTexture: !<reference.Texture> 00000000-0000-0000-0000-000000000000
+      recordButton: !<MappingBased.AssignableType_1> 00000000-0000-0000-0000-000000000000
+      statusText: !<reference.Text> 00000000-0000-0000-0000-000000000000
+      buttonText: !<reference.Text> 00000000-0000-0000-0000-000000000000
+      previewImage: !<reference.Image> 00000000-0000-0000-0000-000000000000
+      enableDebugLogs: true
+      testSingleFrame: true
+  ScriptTypes:
+    -
+      {}
+  InputLines:
+    - '// @input AssignableType snapCloudRequirements {"hint":"Reference to SnapCloudRequirements for centralized Supabase configuration"}'
+    - '// @input string storageBucket = "specs-bucket" {"hint":"Supabase Storage bucket name for video frames"}'
+    - '// @input float batchSize = 3 {"hint":"Batch size for frame uploads (reduces individual requests)", "widget":"slider", "min":1, "max":10, "step":1}'
+    - '// @input float imageQuality = 75 {"hint":"Image quality for JPEG compression (0-100)", "widget":"slider", "min":1, "max":100, "step":1}'
+    - '// @input float captureFrameRate = 10 {"hint":"Frames per second for continuous capture", "widget":"slider", "min":1, "max":30, "step":1}'
+    - '// @input float maxRecordingDuration = 30 {"hint":"Maximum recording duration in seconds", "widget":"slider", "min":1, "max":60, "step":1}'
+    - '// @input bool useCompositeTexture {"hint":"Use composite texture instead of camera capture for frames"}'
+    - '// @input Asset.Texture compositeTexture {"hint":"Pre-composed texture (with AR content) - used when useCompositeTexture is enabled"}'
+    - '// @input AssignableType_1 recordButton {"hint":"Button to start/stop recording"}'
+    - '// @input Component.Text statusText {"hint":"Text component to display status"}'
+    - '// @input Component.Text buttonText {"hint":"Text component to display button state (Start/Stop)"}'
+    - '// @input Component.Image previewImage {"hint":"Image component to display captured frame preview"}'
+    - '// @input bool enableDebugLogs = true {"hint":"Enable detailed debug logging"}'
+    - '// @input bool testSingleFrame = true {"hint":"Test with single frame capture before continuous"}'

@@ -1,0 +1,683 @@
+- !<AssetCache>
+  AssetFiles:
+    {}
+  Assets:
+    []
+  SourceHash: 27672ebf098e6623969cf32109af90d5
+  FileHash: 77084f04494f3d8c9eb25b634e99de64
+  NativePackageItems:
+    - !<own> 9b4683a4-3764-fc51-5947-aaab22eed372
+    - !<own> 4494e6d1-b6ba-29cf-6b13-764f8f3dc040
+    - !<own> 26f1f0f7-2efe-72f9-796c-f52f8c2655fc
+    - !<own> d8f0c2ca-0ed2-16cd-d1ac-10967e732c88
+    - !<own> 799e88d4-cf39-7fc2-c9a8-d8324e27b813
+    - !<own> 39f641fa-8ca2-f4a3-2a79-8f9cdc4d72ac
+    - !<own> 8c24b7d2-cb56-5616-9244-03806dacebb8
+    - !<own> 5e5ba3d7-1cc5-9e55-fe2f-dc033b4a1934
+    - !<own> 362cdd0e-1b84-b40b-e5cb-200edf1e8ea6
+    - !<own> 6bdeb9db-7c83-2c89-49e8-a62d4744d0af
+    - !<own> 21f5ac05-9a60-3a61-4559-a1c1e3257b22
+    - !<own> 3adf4783-9f1f-53c5-4f94-e798a68fbfe6
+    - !<own> dbe351db-5f60-59de-1e55-f10c6336c055
+- !<ScriptComponent/094e19d4-4422-479d-4556-c59355841b45>
+  PrefabRemaps:
+    []
+  Name: CameraService
+  Enabled: true
+  ScriptAsset: !<reference> 3a2a4950-01b3-409a-9ff7-a93a519319f0
+  ScriptInputsDefault:
+    {}
+  ScriptTypesDefault:
+    {}
+  ScriptInputs:
+    "":
+      editorCamera: !<reference.Camera> 00000000-0000-0065-0000-000000000065
+      screenCropTexture: !<reference.Texture> 2cf0dc7e-a38f-4e3d-b77a-0b4da6a49b9c
+      camModule: !<reference.CameraModule> 66c281a1-30ab-40f3-aef8-9800130d2d84
+  ScriptTypes:
+    "":
+      {}
+- !<ScreenTransform/0bb2cdbd-54d6-4718-554c-88d1854cce51>
+  PrefabRemaps:
+    []
+  Name: Screen Transform
+  Enabled: true
+  IsAdvanced: false
+  Constraints:
+    pinToLeft: false
+    pinToTop: false
+    pinToRight: false
+    pinToBottom: false
+    fixedWidth: false
+    fixedHeight: false
+    deactivatedFixedSprite: false
+    deactivatedFixedPivot: false
+  Pivot: {x: 0.000000, y: 0.000000}
+  Transform:
+    position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    hasSegmentScaleCompensation: false
+  RawMode: true
+  ForceBasic: true
+  Anchor:
+    left: -1.000000
+    bottom: -0.570000
+    right: 1.000000
+    top: 0.850000
+  Offset:
+    left: 0.000000
+    bottom: 0.000000
+    right: 0.000000
+    top: 0.000000
+- !<ScreenTransform/0bd72f04-3406-4ece-5801-b492fd22811d>
+  PrefabRemaps:
+    []
+  Name: Screen Transform
+  Enabled: true
+  IsAdvanced: false
+  Constraints:
+    pinToLeft: false
+    pinToTop: false
+    pinToRight: false
+    pinToBottom: false
+    fixedWidth: false
+    fixedHeight: false
+    deactivatedFixedSprite: false
+    deactivatedFixedPivot: false
+  Pivot: {x: 0.000000, y: 0.000000}
+  Transform:
+    position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    hasSegmentScaleCompensation: false
+  RawMode: true
+  ForceBasic: true
+  Anchor:
+    left: -1.000000
+    bottom: -1.000000
+    right: 1.000000
+    top: 1.000000
+  Offset:
+    left: 0.000000
+    bottom: 0.000000
+    right: 0.000000
+    top: 0.000000
+- !<SceneObject/1c2578e9-0466-467f-63e8-290e35e9a522>
+  PrefabRemaps:
+    []
+  Name: ImageBackground
+  Enabled: true
+  Layers: 2
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> ebe7914b-4f89-47e8-4335-5e2de3bdf2be
+    - !<own> 0bd72f04-3406-4ece-5801-b492fd22811d
+    - !<own> 094e19d4-4422-479d-4556-c59355841b45
+- !<AssetImportMetadata/21f5ac05-9a60-3a61-4559-a1c1e3257b22>
+  ImportedAssetIds:
+    ShaderGraph: !<reference> 198ebf67-d7c1-4f8d-bedb-2a4057b5f7b5
+  ImporterName: ShaderGraphPassImporter
+  PrimaryAsset: !<reference> 198ebf67-d7c1-4f8d-bedb-2a4057b5f7b5
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    {}
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<AssetImportMetadata/26f1f0f7-2efe-72f9-796c-f52f8c2655fc>
+  ImportedAssetIds:
+    Material: !<reference> b5eda95d-eacd-4f41-9235-af24f27cd7ec
+  ImporterName: MaterialImporter
+  PrimaryAsset: !<reference> b5eda95d-eacd-4f41-9235-af24f27cd7ec
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    {}
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<TypeScriptAssetData/2b449f34-f80d-4d4c-9fdb-5a145810c416>
+  SvgIcon: ""
+  SetupScript:
+    code: ""
+  Description: ""
+  VersionMajor: 0
+  VersionMinor: 0
+  VersionPatch: 0
+  ComponentUid: f2f7c1ed-e4ce-4590-8cd4-9db772cce3bf
+  ExportUid: 00000000-0000-0000-0000-000000000000
+  PackagePolicy: CanBeUnpacked
+  ScriptInputsHidden:
+    camModule: false
+    editorCamera: false
+    screenCropTexture: false
+  ScriptTypesHidden:
+    {}
+  ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
+  DeclarationFile: !<reference> 00000000-0000-0000-0000-000000000000
+  Tags:
+    []
+  Attachments:
+    []
+  DefaultScriptInputs:
+    - editorCamera: !<reference.Camera> 00000000-0000-0000-0000-000000000000
+      screenCropTexture: !<reference.Texture> 00000000-0000-0000-0000-000000000000
+      camModule: !<reference.CameraModule> 00000000-0000-0000-0000-000000000000
+  ScriptTypes:
+    -
+      {}
+  InputLines:
+    - // @input Component.Camera editorCamera
+    - // @input Asset.Texture screenCropTexture
+    - // @input Asset.CameraModule camModule
+- !<AssetImportMetadata/362cdd0e-1b84-b40b-e5cb-200edf1e8ea6>
+  ImportedAssetIds:
+    MarkdownAsset: !<reference> be43d0dd-5731-4e93-905e-ad8364fa2410
+  ImporterName: MarkdownAssetImporter
+  PrimaryAsset: !<reference> be43d0dd-5731-4e93-905e-ad8364fa2410
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    {}
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<Image/3838df15-4272-4c5e-7d57-cba9f95bba02>
+  PrefabRemaps:
+    []
+  Name: Image
+  Enabled: true
+  RenderOrder: 2
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> b5eda95d-eacd-4f41-9235-af24f27cd7ec
+  FlipX: false
+  FlipY: false
+  RotationAngle: 0
+  Pivot: {x: 0.000000, y: 0.000000}
+  ExtentsTarget: !<reference> 00000000-0000-0000-0000-000000000000
+- !<AssetImportMetadata/39f641fa-8ca2-f4a3-2a79-8f9cdc4d72ac>
+  ImportedAssetIds:
+    RenderTarget: !<reference> c7a32030-dca9-4197-aa0b-6df7fd68cff5
+  ImporterName: RenderTargetImporter
+  PrimaryAsset: !<reference> c7a32030-dca9-4197-aa0b-6df7fd68cff5
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    {}
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<AssetImportMetadata/3adf4783-9f1f-53c5-4f94-e798a68fbfe6>
+  ImportedAssetIds:
+    NativePackageDescriptor: !<reference> f5ac3fbe-4b40-4373-bfa4-ac16ea7db473
+  ImporterName: NativePackageDescriptorImporter
+  PrimaryAsset: !<reference> f5ac3fbe-4b40-4373-bfa4-ac16ea7db473
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    {}
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<ScreenTransform/434d5078-85b3-4c66-65a8-08d633d21620>
+  PrefabRemaps:
+    []
+  Name: Screen Transform
+  Enabled: true
+  IsAdvanced: false
+  Constraints:
+    pinToLeft: false
+    pinToTop: false
+    pinToRight: false
+    pinToBottom: false
+    fixedWidth: false
+    fixedHeight: false
+    deactivatedFixedSprite: false
+    deactivatedFixedPivot: false
+  Pivot: {x: 0.000000, y: 0.000000}
+  Transform:
+    position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    hasSegmentScaleCompensation: false
+  RawMode: true
+  ForceBasic: true
+  Anchor:
+    left: -1.000000
+    bottom: -1.000000
+    right: 1.000000
+    top: 1.000000
+  Offset:
+    left: 0.000000
+    bottom: 0.000000
+    right: 0.000000
+    top: 0.000000
+- !<AssetImportMetadata/4494e6d1-b6ba-29cf-6b13-764f8f3dc040>
+  ImportedAssetIds:
+    Material: !<reference> c9d3d446-a57f-46c0-a82f-93332309f7fd
+  ImporterName: MaterialImporter
+  PrimaryAsset: !<reference> c9d3d446-a57f-46c0-a82f-93332309f7fd
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    {}
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<SceneObject/466fa751-250a-462c-61a1-101c0921fc91>
+  PrefabRemaps:
+    []
+  Name: CompositeImage
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: -100.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 40.000000, y: 40.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> e36cee87-ec2a-454d-456a-485b46b9ea6f
+- !<ScreenRegionComponent/49d622ea-57aa-4fb7-443e-312fef66ba6f>
+  PrefabRemaps:
+    []
+  Name: Screen Region
+  Enabled: true
+  ScreenRegionType: SafeRender
+  ResizeWithKeyboard: false
+- !<SceneObject/4d88c972-0fdd-4b5f-4d63-ddc9b846a850>
+  PrefabRemaps:
+    []
+  Name: Object 0
+  Enabled: true
+  Layers: 2
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> c5057d1f-da2b-4931-5f54-09f8f2566fda
+    - !<own> 1c2578e9-0466-467f-63e8-290e35e9a522
+    - !<own> f6104455-fb62-4319-6ae0-5ec0150bee4d
+  Components:
+    - !<own> 49d622ea-57aa-4fb7-443e-312fef66ba6f
+    - !<own> 0bb2cdbd-54d6-4718-554c-88d1854cce51
+- !<AssetImportMetadata/5e5ba3d7-1cc5-9e55-fe2f-dc033b4a1934>
+  ImportedAssetIds:
+    RenderTarget: !<reference> 800e11aa-02e2-4a95-876a-5d127f192c6d
+  ImporterName: RenderTargetImporter
+  PrimaryAsset: !<reference> 800e11aa-02e2-4a95-876a-5d127f192c6d
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    {}
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<AssetImportMetadata/6bdeb9db-7c83-2c89-49e8-a62d4744d0af>
+  ImportedAssetIds:
+    TypeScriptAsset: !<reference> 3a2a4950-01b3-409a-9ff7-a93a519319f0
+  ImporterName: TypeScriptAssetImporter
+  PrimaryAsset: !<reference> 3a2a4950-01b3-409a-9ff7-a93a519319f0
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    TypeScriptAsset: !<own> 2b449f34-f80d-4d4c-9fdb-5a145810c416
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<AssetImportMetadata/799e88d4-cf39-7fc2-c9a8-d8324e27b813>
+  ImportedAssetIds:
+    Texture: !<reference> 3611b6f1-003d-4019-ba0c-1518f453acc0
+  ImporterName: DeviceCameraTextureImporter
+  PrimaryAsset: !<reference> 3611b6f1-003d-4019-ba0c-1518f453acc0
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    {}
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<AssetImportMetadata/8c24b7d2-cb56-5616-9244-03806dacebb8>
+  ImportedAssetIds:
+    Texture: !<reference> 2cf0dc7e-a38f-4e3d-b77a-0b4da6a49b9c
+  ImporterName: ScreenCropTextureImporter
+  PrimaryAsset: !<reference> 2cf0dc7e-a38f-4e3d-b77a-0b4da6a49b9c
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    {}
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<AssetImportMetadata/9b4683a4-3764-fc51-5947-aaab22eed372>
+  ImportedAssetIds:
+    ObjectPrefab: !<reference> 2328d3a4-6cd2-42f2-b704-e5313136c9be
+  ImporterName: ObjectPrefabImporter
+  PrimaryAsset: !<reference> 2328d3a4-6cd2-42f2-b704-e5313136c9be
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    ObjectPrefab: !<own> ef33fea0-c517-4b68-a02f-91982d9c251a
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<Camera/9e79e45e-6f87-45ef-778a-6be714e8dd3c>
+  PrefabRemaps:
+    []
+  Name: Camera
+  Enabled: true
+  renderLayer: 2
+  MipmapLevel: 0
+  RenderOrder: 0
+  Size: 84.000000
+  Near: 0.000000
+  Far: 1000.000000
+  Fov: 63.541019
+  ClearColor: !<CameraClearColor>
+    Mode: None
+    Color: {x: 0.000000, y: 0.000000, z: 0.000000, w: 1.000000}
+    InputTexture: !<reference> 00000000-0000-0000-0000-000000000000
+  ClearDepth: !<CameraClearDepth>
+    Mode: Value
+    Value: 1.000000
+    InputTexture: !<reference> 00000000-0000-0000-0000-000000000000
+  Aspect: 1.000000
+  CameraType: Orthographic
+  DepthMode: Regular
+  DeviceProperty: None
+  AspectPreset: Custom
+  OitLayers: NoOit
+  RenderTarget: !<reference> c7a32030-dca9-4197-aa0b-6df7fd68cff5
+  DepthStencilRenderTarget: !<reference> 00000000-0000-0000-0000-000000000000
+  MaskTexture: !<reference> 00000000-0000-0000-0000-000000000000
+  RayTracing: !<reference> 00000000-0000-0000-0000-000000000000
+  DevicePropertiesSource: !<reference> 00000000-0000-0000-0000-000000000000
+- !<SceneObject/b3a9021d-382e-4ffd-5977-a5902e1dd0e5>
+  PrefabRemaps:
+    []
+  Name: VirtRender
+  Enabled: true
+  Layers: 2
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> 4d88c972-0fdd-4b5f-4d63-ddc9b846a850
+  Components:
+    - !<own> 9e79e45e-6f87-45ef-778a-6be714e8dd3c
+- !<SceneObject/c5057d1f-da2b-4931-5f54-09f8f2566fda>
+  PrefabRemaps:
+    []
+  Name: ImageVirtContent
+  Enabled: true
+  Layers: 2
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> 3838df15-4272-4c5e-7d57-cba9f95bba02
+    - !<own> 434d5078-85b3-4c66-65a8-08d633d21620
+- !<AssetImportMetadata/d8f0c2ca-0ed2-16cd-d1ac-10967e732c88>
+  ImportedAssetIds:
+    Material: !<reference> cff88760-d68c-42c2-bfd1-db78bf0aa13a
+  ImporterName: MaterialImporter
+  PrimaryAsset: !<reference> cff88760-d68c-42c2-bfd1-db78bf0aa13a
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    {}
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<AssetImportMetadata/dbe351db-5f60-59de-1e55-f10c6336c055>
+  ImportedAssetIds:
+    CameraModule: !<reference> 66c281a1-30ab-40f3-aef8-9800130d2d84
+  ImporterName: CameraModuleImporter
+  PrimaryAsset: !<reference> 66c281a1-30ab-40f3-aef8-9800130d2d84
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    {}
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<SceneObject/e1d45dcd-0fc4-4764-5a1f-5c693dcbb9c4>
+  PrefabRemaps:
+    []
+  Name: CompositeImage__PLACE_IN_SCENE
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> b3a9021d-382e-4ffd-5977-a5902e1dd0e5
+    - !<own> 466fa751-250a-462c-61a1-101c0921fc91
+  Components:
+    []
+- !<Image/e36cee87-ec2a-454d-456a-485b46b9ea6f>
+  PrefabRemaps:
+    []
+  Name: Image
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Fit
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> c9d3d446-a57f-46c0-a82f-93332309f7fd
+  FlipX: false
+  FlipY: false
+  RotationAngle: 0
+  Pivot: {x: 0.000000, y: 0.000000}
+  ExtentsTarget: !<reference> 00000000-0000-0000-0000-000000000000
+- !<Image/ebe7914b-4f89-47e8-4335-5e2de3bdf2be>
+  PrefabRemaps:
+    []
+  Name: Image
+  Enabled: true
+  RenderOrder: 1
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> cff88760-d68c-42c2-bfd1-db78bf0aa13a
+  FlipX: false
+  FlipY: false
+  RotationAngle: 0
+  Pivot: {x: 0.000000, y: 0.000000}
+  ExtentsTarget: !<reference> 00000000-0000-0000-0000-000000000000
+- !<ObjectPrefabAssetData/ef33fea0-c517-4b68-a02f-91982d9c251a>
+  Prototype: !<ObjectOwner/48cd98e9-90d6-4c81-b029-aa2db2bd59e5>
+    PackagePath: ""
+    objects:
+      - !<own> e1d45dcd-0fc4-4764-5a1f-5c693dcbb9c4
+- !<Text/f4070174-171a-4090-7b9d-57f715458151>
+  PrefabRemaps:
+    []
+  Name: Text
+  Enabled: true
+  RenderOrder: 10
+  StretchMode: Stretch
+  VerticalAlignment: Top
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Text: |-
+    Make sure you use you assign your own 
+    RenderTarget to ImageVirtContent. Swap the current one! 
+    
+    This asset will allow you to compose a texture that renders 
+    virtual content and background content together. 
+    
+    A confirmation of this will be seeing an "infinite mirror" 
+    effect in the composite texture 
+    
+    Keep this textue turned off in your application, this is just a reference for you to understand how to obtained a composed image (virtual content and background together) 
+  Editable: false
+  ShowEditingPreview: true
+  TouchHandler: !<reference> 00000000-0000-0000-0000-000000000000
+  SizeToFit: false
+  FontSize: 10
+  Font: !<reference> 00000000-0000-0000-0000-000000000000
+  LayoutRect:
+    left: -5.000000
+    bottom: -2.250000
+    right: 5.000000
+    top: 2.250000
+  OverflowVertical: Overflow
+  OverflowHorizontal: Overflow
+  Fill: !<TextFill>
+    Mode: Solid
+    Color: {x: 1.000000, y: 0.000000, z: 0.009369, w: 1.000000}
+    Texture: !<reference> 00000000-0000-0000-0000-000000000000
+    ColorTint: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+    TileCount: 5.000000
+    TileZone: Rect
+    TextureStretch: FitWidth
+  BlendMode: PremultipliedAlpha
+  Outline: !<OutlineSettings>
+    Enabled: false
+    Fill: !<TextFill>
+      Mode: Solid
+      Color: {x: 0.000000, y: 0.000000, z: 0.000000, w: 1.000000}
+      Texture: !<reference> 00000000-0000-0000-0000-000000000000
+      ColorTint: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+      TileCount: 5.000000
+      TileZone: Rect
+      TextureStretch: FitWidth
+    Size: 0.250000
+  Dropshadow: !<DropshadowSettings>
+    Enabled: false
+    Fill: !<TextFill>
+      Mode: Solid
+      Color: {x: 0.000000, y: 0.000000, z: 0.000000, w: 1.000000}
+      Texture: !<reference> 00000000-0000-0000-0000-000000000000
+      ColorTint: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+      TileCount: 5.000000
+      TileZone: Rect
+      TextureStretch: FitWidth
+    OffsetX: 0.250000
+    OffsetY: 0.250000
+  Background: !<BackgroundSettings>
+    Enabled: false
+    Fill: !<TextFill>
+      Mode: Solid
+      Color: {x: 0.000000, y: 0.000000, z: 0.000000, w: 1.000000}
+      Texture: !<reference> 00000000-0000-0000-0000-000000000000
+      ColorTint: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+      TileCount: 5.000000
+      TileZone: Rect
+      TextureStretch: FitWidth
+    Margins:
+      left: 0.000000
+      bottom: 0.000000
+      right: 0.000000
+      top: 0.000000
+    CornerRadius: 0.000000
+  AdvancedLayout: !<TextAdvancedLayout>
+    ExtentsTarget: !<reference> 00000000-0000-0000-0000-000000000000
+    LetterSpacing: 0.000000
+    LineSpacing: 1.000000
+    CapitalizationOverride: None
+  DepthTest: false
+  TwoSided: false
+- !<SceneObject/f6104455-fb62-4319-6ae0-5ec0150bee4d>
+  PrefabRemaps:
+    []
+  Name: Instructions
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 2.000000, z: -20.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> f4070174-171a-4090-7b9d-57f715458151

@@ -1,0 +1,10 @@
+- !<AssetCache>
+  AssetFiles:
+    4a206d30-7294-459f-b16f-d6ddd04fbec0: ce6bee89-931c-4f2d-b083-35f3c43a0636/25c318f61bd6f7a271f0c45c4a564ad2/Data/stream-viewer.html
+  Assets:
+    - !<BinAsset/4a206d30-7294-459f-b16f-d6ddd04fbec0>
+      PackagePath: ""
+  SourceHash: 25c318f61bd6f7a271f0c45c4a564ad2
+  FileHash: ff4a5c7852c10ffef06a30e76e3435cf
+  NativePackageItems:
+    []

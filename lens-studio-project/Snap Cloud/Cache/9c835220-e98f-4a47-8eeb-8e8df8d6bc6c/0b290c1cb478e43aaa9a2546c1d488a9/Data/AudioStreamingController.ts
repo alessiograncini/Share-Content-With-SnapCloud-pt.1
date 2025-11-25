@@ -1,0 +1,563 @@
+import { RectangleButton } from 'SpectaclesUIKit.lspkg/Scripts/Components/Button/RectangleButton';
+import { SnapCloudRequirements } from '../Examples/SnapCloudRequirements';
+
+/**
+ * AudioStreamingController - Live audio streaming to Supabase Realtime for real-time communication
+ * Based on VideoStreamingController pattern - streams audio for live listening, no storage
+ *
+ * KEY DIFFERENCE from AudioCaptureUploader:
+ * - This STREAMS for live communication (no file storage)
+ * - AudioCaptureUploader UPLOADS for audio files (stores files)
+ */
+@component
+export class AudioStreamingController extends BaseScriptComponent {
+
+  // Core Modules (using same pattern as AudioCaptureUploader)
+
+  // Supabase Configuration
+  @input
+  @hint("Reference to SnapCloudRequirements for centralized Supabase configuration")
+  public snapCloudRequirements: SnapCloudRequirements;
+
+  @input
+  @hint("Supabase Realtime channel name for live audio streaming")
+  public streamingChannelName: string = "live-audio-stream";
+
+  @input
+  @hint("Audio quality (samples per second)")
+  @widget(new SliderWidget(8000, 48000, 1000))
+  public sampleRate: number = 16000;
+
+  @input
+  @hint("Audio chunk size (milliseconds)")
+  @widget(new SliderWidget(50, 500, 50))
+  public chunkSizeMs: number = 100;
+
+  @input
+  @hint("Audio compression level (0-9, higher = more compression)")
+  @widget(new SliderWidget(0, 9, 1))
+  public compressionLevel: number = 3;
+
+  // UI Components
+  @input
+  @hint("Button to start/stop audio streaming")
+  public streamButton: RectangleButton;
+
+  @input
+  @hint("Text component to display streaming status")
+  @allowUndefined
+  public statusText: Text;
+
+  @input
+  @hint("Text component to display button state (Start Stream/Stop Stream)")
+  @allowUndefined
+  public buttonText: Text;
+
+  @input
+  @hint("Text component to display streaming info")
+  @allowUndefined
+  public streamInfoText: Text;
+
+  // Debug Configuration
+  @input
+  @hint("Enable detailed debug logging")
+  public enableDebugLogs: boolean = true;
+
+  // Private State
+  private isStreaming: boolean = false;
+  private streamSessionId: string = "";
+  private chunkCount: number = 0;
+  private streamStartTime: number = 0;
+  private audioInput: AudioInput;
+  private audioBuffer: Array<Float32Array> = [];
+  private streamingInterval: any;
+
+  // Audio streaming settings
+  private targetChunkSize: number;
+  private samplesPerChunk: number;
+
+  // Authentication tracking
+  private supabaseClient: any;
+  private uid: string;
+  private isAuthenticated: boolean = false;
+
+  // Supabase Realtime streaming
+  private realtimeChannel: any;
+  private isRealtimeConnected: boolean = false;
+
+  onAwake() {
+    this.log("AudioStreamingController initializing...");
+
+    // Calculate audio settings
+    this.samplesPerChunk = Math.floor((this.sampleRate * this.chunkSizeMs) / 1000);
+    this.targetChunkSize = this.samplesPerChunk * 4; // 4 bytes per Float32
+
+    // Validate requirements
+    if (!this.snapCloudRequirements) {
+      this.logError("SnapCloudRequirements not configured! Please assign in Inspector.");
+      return;
+    }
+
+    // Setup button handler
+    if (this.streamButton) {
+      this.streamButton.onTriggerUp.add(() => {
+        this.onStreamButtonPressed();
+      });
+    }
+
+    // Initialize on start
+    this.createEvent("OnStartEvent").bind(() => {
+      this.initializeSupabaseAuthentication();
+    });
+
+    // Cleanup on destroy
+    this.createEvent("OnDestroyEvent").bind(() => {
+      this.cleanup();
+    });
+
+    this.updateStatus("Ready to stream audio");
+    this.updateButtonText();
+  }
+
+  /**
+   * Initialize Supabase authentication
+   */
+  private async initializeSupabaseAuthentication() {
+    this.log("=== AUDIO STREAMING AUTHENTICATION START ===");
+
+    if (!this.snapCloudRequirements || !this.snapCloudRequirements.isConfigured()) {
+      this.logError("SnapCloudRequirements not configured");
+      return;
+    }
+
+    const supabaseProject = this.snapCloudRequirements.getSupabaseProject();
+    this.log(`Supabase URL: ${supabaseProject.url}`);
+
+    // Create Supabase client
+    const { createClient } = require('SupabaseClient.lspkg/supabase-snapcloud');
+    const options = {
+      realtime: {
+        heartbeatIntervalMs: 2500,
+      },
+    };
+
+    this.supabaseClient = createClient(
+      supabaseProject.url,
+      supabaseProject.publicToken,
+      options
+    );
+
+    this.log("Supabase client created for audio streaming");
+
+    if (this.supabaseClient) {
+      await this.signInUser();
+      this.initializeAudioInput();
+      this.initializeRealtimeChannel();
+    }
+  }
+
+  /**
+   * Sign in user using Snap Cloud authentication
+   */
+  private async signInUser() {
+    this.log("Attempting Snap Cloud authentication for audio streaming...");
+
+    try {
+      const { data, error } = await this.supabaseClient.auth.signInWithIdToken({
+        provider: 'snapchat',
+        token: '',
+      });
+
+      if (error) {
+        this.logError("Sign in error: " + JSON.stringify(error));
+        this.isAuthenticated = false;
+      } else {
+        const { user } = data;
+        if (user?.id) {
+          this.uid = user.id;
+          this.isAuthenticated = true;
+          this.log(`✅ Authenticated for audio streaming as user: ${this.uid}`);
+        } else {
+          this.logError("User ID not found in authentication response");
+          this.isAuthenticated = false;
+        }
+      }
+    } catch (error) {
+      this.logError(`Authentication exception: ${error}`);
+      this.isAuthenticated = false;
+    }
+
+    this.log("=== AUDIO STREAMING AUTHENTICATION END ===");
+  }
+
+  /**
+   * Initialize audio input for streaming
+   */
+  private initializeAudioInput() {
+    try {
+      this.log("Initializing audio input for streaming...");
+
+      // Request audio input with optimal settings for streaming
+      const audioRequest = AudioModule.createAudioInputRequest();
+      audioRequest.sampleRate = this.sampleRate;
+
+      this.audioInput = this.audioModule.requestAudioInput(audioRequest);
+
+      this.log(`Audio input initialized - Sample rate: ${this.sampleRate}Hz, Chunk size: ${this.chunkSizeMs}ms`);
+      this.updateStatus("Audio ready for streaming");
+
+    } catch (error) {
+      this.logError(`Failed to initialize audio input: ${error}`);
+      this.updateStatus("Audio initialization failed");
+    }
+  }
+
+  /**
+   * Initialize Supabase Realtime channel for live audio streaming
+   */
+  private async initializeRealtimeChannel() {
+    try {
+      this.log("Initializing Supabase Realtime channel for audio streaming...");
+      this.log(`Audio streaming channel: ${this.streamingChannelName}`);
+
+      if (!this.supabaseClient) {
+        this.logError("Supabase client not initialized");
+        return;
+      }
+
+      // Create realtime channel for audio streaming
+      this.realtimeChannel = this.supabaseClient.channel(this.streamingChannelName, {
+        config: {
+          broadcast: { self: false } // Don't receive own broadcasts
+        }
+      });
+
+      // Listen for listener connections and control messages
+      this.realtimeChannel
+        .on("broadcast", { event: "listener-joined" }, (msg) => {
+          this.log(`Audio listener joined: ${msg.payload.listenerId}`);
+          this.updateStreamInfo(`Streaming to ${msg.payload.listenerId}`);
+        })
+        .on("broadcast", { event: "listener-left" }, (msg) => {
+          this.log(`Audio listener left: ${msg.payload.listenerId}`);
+          this.updateStreamInfo("No active listeners");
+        })
+        .on("broadcast", { event: "stream-control" }, (msg) => {
+          this.handleStreamControl(msg.payload);
+        });
+
+      // Subscribe to channel
+      this.realtimeChannel.subscribe(async (status) => {
+        this.log(`Audio streaming channel status: ${status}`);
+
+        if (status === "SUBSCRIBED") {
+          this.log("✅ Audio streaming channel connected successfully!");
+          this.isRealtimeConnected = true;
+          this.updateStatus("Ready to stream audio live");
+
+          // Send initial audio stream info
+          this.sendStreamMessage({
+            event: "audio-stream-init",
+            payload: {
+              channelName: this.streamingChannelName,
+              streamerId: this.uid || 'spectacles_user',
+              timestamp: Date.now(),
+              audioSettings: {
+                sampleRate: this.sampleRate,
+                chunkSizeMs: this.chunkSizeMs,
+                compression: this.compressionLevel
+              }
+            }
+          });
+
+        } else if (status === "CLOSED" || status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+          this.log("Audio streaming channel closed or error occurred");
+          this.isRealtimeConnected = false;
+          this.updateStatus("Audio streaming channel disconnected");
+        }
+      });
+
+    } catch (error) {
+      this.logError(`Failed to initialize audio streaming channel: ${error}`);
+      this.updateStatus("Audio streaming channel initialization failed");
+    }
+  }
+
+  /**
+   * Handle stream control messages
+   */
+  private handleStreamControl(payload: any) {
+    switch (payload.action) {
+      case 'mute':
+        this.log("Audio stream muted by listener/admin");
+        this.stopStreaming();
+        break;
+      case 'adjust-quality':
+        this.log(`Audio quality adjustment requested: ${payload.quality}`);
+        // Could adjust compression level here
+        break;
+      case 'stop-stream':
+        this.log("Audio stream stopped by listener/admin");
+        this.stopStreaming();
+        break;
+      default:
+        this.log(`Unknown audio stream control action: ${payload.action}`);
+    }
+  }
+
+  /**
+   * Handle stream button press - toggle streaming
+   */
+  private onStreamButtonPressed() {
+    if (this.isStreaming) {
+      this.stopStreaming();
+    } else {
+      this.startStreaming();
+    }
+    this.updateButtonText();
+  }
+
+  /**
+   * Start live audio streaming
+   */
+  private startStreaming() {
+    if (!this.audioInput || !this.isRealtimeConnected) {
+      this.logError("Audio input or Realtime not ready for streaming");
+      this.updateStatus("Audio not ready for streaming");
+      return;
+    }
+
+    this.log("Starting live audio streaming...");
+    this.isStreaming = true;
+    this.streamSessionId = this.generateSessionId();
+    this.chunkCount = 0;
+    this.streamStartTime = Date.now();
+    this.audioBuffer = [];
+
+    this.updateStatus("Streaming audio live...");
+    this.updateButtonText();
+
+    // Start streaming interval
+    this.streamingInterval = this.createEvent('DelayedCallbackEvent');
+    this.streamingInterval.bind(() => {
+      this.processAudioChunk();
+
+      if (this.isStreaming) {
+        // Continue streaming
+        this.streamingInterval.reset(this.chunkSizeMs / 1000);
+      }
+    });
+    this.streamingInterval.reset(this.chunkSizeMs / 1000);
+
+    // Notify listeners that audio stream started
+    this.sendStreamMessage({
+      event: "audio-stream-started",
+      payload: {
+        sessionId: this.streamSessionId,
+        timestamp: Date.now()
+      }
+    });
+
+    this.log("Audio streaming started successfully");
+  }
+
+  /**
+   * Process and stream audio chunk
+   */
+  private processAudioChunk() {
+    if (!this.isStreaming || !this.audioInput) return;
+
+    try {
+      // Get audio frame from the audio input
+      const audioFrame = this.audioInput.getAudioFrame();
+
+      if (audioFrame && audioFrame.length > 0) {
+        this.chunkCount++;
+
+        // Convert Float32Array to base64 for transmission
+        const audioData = this.audioArrayToBase64(audioFrame);
+
+        // Stream audio data via Realtime
+        this.sendStreamMessage({
+          event: "audio-chunk",
+          payload: {
+            sessionId: this.streamSessionId,
+            chunkNumber: this.chunkCount,
+            timestamp: Date.now(),
+            audioData: audioData,
+            sampleRate: this.sampleRate,
+            samples: audioFrame.length
+          }
+        });
+
+        // Update stream info
+        const duration = Math.floor((Date.now() - this.streamStartTime) / 1000);
+        this.updateStreamInfo(`Streaming: ${this.chunkCount} chunks (${duration}s)`);
+
+      } else {
+        this.log("No audio data available");
+      }
+
+    } catch (error) {
+      this.logError(`Failed to process audio chunk ${this.chunkCount}: ${error}`);
+    }
+  }
+
+  /**
+   * Convert Float32Array audio data to base64 for streaming
+   */
+  private audioArrayToBase64(audioArray: Float32Array): string {
+    // Convert Float32Array to Uint8Array
+    const bytes = new Uint8Array(audioArray.buffer);
+
+    // Convert to base64
+    let binary = '';
+    for (let i = 0; i < bytes.length; i++) {
+      binary += String.fromCharCode(bytes[i]);
+    }
+
+    // Simple base64 encoding
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+    let result = '';
+    let i = 0;
+
+    while (i < binary.length) {
+      const a = binary.charCodeAt(i++);
+      const b = i < binary.length ? binary.charCodeAt(i++) : 0;
+      const c = i < binary.length ? binary.charCodeAt(i++) : 0;
+
+      const bitmap = (a << 16) | (b << 8) | c;
+
+      result += chars.charAt((bitmap >> 18) & 63);
+      result += chars.charAt((bitmap >> 12) & 63);
+      result += i - 2 < binary.length ? chars.charAt((bitmap >> 6) & 63) : '=';
+      result += i - 1 < binary.length ? chars.charAt(bitmap & 63) : '=';
+    }
+
+    return result;
+  }
+
+  /**
+   * Stop live audio streaming
+   */
+  private stopStreaming() {
+    if (!this.isStreaming) return;
+
+    this.log("Stopping live audio streaming...");
+    this.isStreaming = false;
+
+    // Stop streaming interval
+    if (this.streamingInterval) {
+      // The interval will stop itself on next iteration when isStreaming is false
+      this.streamingInterval = null;
+    }
+
+    // Notify listeners that audio stream ended
+    this.sendStreamMessage({
+      event: "audio-stream-ended",
+      payload: {
+        sessionId: this.streamSessionId,
+        timestamp: Date.now(),
+        totalChunks: this.chunkCount,
+        duration: Date.now() - this.streamStartTime
+      }
+    });
+
+    const duration = (Date.now() - this.streamStartTime) / 1000;
+    this.log(`Audio streaming complete: ${this.chunkCount} chunks in ${duration.toFixed(1)}s`);
+    this.updateStatus(`Stream ended: ${this.chunkCount} chunks streamed`);
+    this.updateStreamInfo(`Audio stream completed`);
+    this.updateButtonText();
+  }
+
+  /**
+   * Send message via Supabase Realtime
+   */
+  private sendStreamMessage(message: { event: string, payload: any }) {
+    if (this.realtimeChannel && this.isRealtimeConnected) {
+      try {
+        this.realtimeChannel.send({
+          type: "broadcast",
+          event: message.event,
+          payload: message.payload
+        });
+      } catch (error) {
+        this.logError(`Failed to send audio stream message: ${error}`);
+      }
+    }
+  }
+
+  /**
+   * Generate unique session ID
+   */
+  private generateSessionId(): string {
+    const timestamp = Date.now();
+    const random = Math.random().toString(36).substring(2, 9);
+    return `audio_stream_${timestamp}_${random}`;
+  }
+
+  /**
+   * Update status text
+   */
+  private updateStatus(message: string) {
+    if (this.statusText) {
+      this.statusText.text = message;
+    }
+    this.log(`Status: ${message}`);
+  }
+
+  /**
+   * Update stream info text
+   */
+  private updateStreamInfo(message: string) {
+    if (this.streamInfoText) {
+      this.streamInfoText.text = message;
+    }
+  }
+
+  /**
+   * Update button text based on streaming state
+   */
+  private updateButtonText() {
+    if (this.buttonText) {
+      if (this.isStreaming) {
+        this.buttonText.text = "Stop Audio Stream";
+      } else {
+        this.buttonText.text = "Start Audio Stream";
+      }
+    }
+  }
+
+  /**
+   * Cleanup resources
+   */
+  private cleanup() {
+    // Stop streaming if active
+    if (this.isStreaming) {
+      this.stopStreaming();
+    }
+
+    // Close Realtime connection
+    if (this.realtimeChannel && this.isRealtimeConnected) {
+      this.log("Closing audio streaming channel...");
+      this.supabaseClient.removeChannel(this.realtimeChannel);
+      this.isRealtimeConnected = false;
+    }
+
+    // Clear audio buffer
+    this.audioBuffer = [];
+  }
+
+  /**
+   * Logging helpers
+   */
+  private log(message: string) {
+    if (this.enableDebugLogs) {
+      print(`[AudioStreamingController] ${message}`);
+    }
+  }
+
+  private logError(message: string) {
+    print(`[AudioStreamingController] ERROR: ${message}`);
+  }
+}

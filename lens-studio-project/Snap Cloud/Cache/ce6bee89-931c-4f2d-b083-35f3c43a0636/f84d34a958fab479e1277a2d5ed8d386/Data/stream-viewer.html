@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spectacles Live Stream Viewer</title>
+    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .stream-container {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            max-width: 800px;
+            width: 100%;
+        }
+
+        .connection-panel {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            margin: 10px 0;
+        }
+
+        .input-group label {
+            display: block;
+            color: white;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+
+        .input-group input {
+            width: 100%;
+            max-width: 300px;
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            font-size: 14px;
+        }
+
+        .input-group input::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a52);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            margin: 10px;
+            transition: transform 0.2s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            background: rgba(255, 255, 255, 0.3);
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .status {
+            text-align: center;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            font-weight: 500;
+        }
+
+        .status.connected {
+            background: rgba(76, 175, 80, 0.3);
+            color: #4caf50;
+            border: 1px solid rgba(76, 175, 80, 0.5);
+        }
+
+        .status.disconnected {
+            background: rgba(244, 67, 54, 0.3);
+            color: #f44336;
+            border: 1px solid rgba(244, 67, 54, 0.5);
+        }
+
+        .status.waiting {
+            background: rgba(255, 193, 7, 0.3);
+            color: #ffc107;
+            border: 1px solid rgba(255, 193, 7, 0.5);
+        }
+
+        .video-container {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        #streamCanvas {
+            max-width: 100%;
+            border-radius: 10px;
+            background: rgba(0, 0, 0, 0.5);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            display: none;
+        }
+
+        .stream-info {
+            display: flex;
+            justify-content: space-between;
+            margin: 15px 0;
+            color: white;
+            font-size: 14px;
+        }
+
+        .stream-info div {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 8px 12px;
+            border-radius: 6px;
+            margin: 0 5px;
+            flex: 1;
+            text-align: center;
+        }
+
+        .error-message {
+            background: rgba(244, 67, 54, 0.3);
+            color: #f44336;
+            padding: 10px;
+            border-radius: 8px;
+            margin: 10px 0;
+            border: 1px solid rgba(244, 67, 54, 0.5);
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>📹 Spectacles Live Stream Viewer</h1>
+        <p>Connect to view live video stream from Spectacles</p>
+    </div>
+
+    <div class="stream-container">
+        <div class="connection-panel">
+            <div class="input-group">
+                <label for="supabaseUrl">Supabase Project URL:</label>
+                <input type="text" id="supabaseUrl" placeholder="https://your-project.supabase.co">
+            </div>
+
+            <div class="input-group">
+                <label for="supabaseKey">Supabase Anon Key:</label>
+                <input type="text" id="supabaseKey" placeholder="your-anon-key">
+            </div>
+
+            <div class="input-group">
+                <label for="channelName">Stream Channel:</label>
+                <input type="text" id="channelName" value="live-video-stream" placeholder="live-video-stream">
+            </div>
+
+            <button id="connectBtn" class="btn">Connect to Stream</button>
+            <button id="disconnectBtn" class="btn" disabled>Disconnect</button>
+        </div>
+
+        <div id="statusPanel" class="status waiting">
+            Ready to connect
+        </div>
+
+        <div id="errorPanel" class="error-message"></div>
+
+        <div class="stream-info" style="display: none;" id="streamInfo">
+            <div id="frameCount">Frames: 0</div>
+            <div id="fps">FPS: 0</div>
+            <div id="quality">Quality: 0%</div>
+            <div id="duration">Duration: 0s</div>
+        </div>
+
+        <div class="video-container">
+            <canvas id="streamCanvas" width="640" height="480"></canvas>
+        </div>
+    </div>
+
+    <script>
+        class SpectaclesStreamViewer {
+            constructor() {
+                this.supabaseClient = null;
+                this.channel = null;
+                this.canvas = document.getElementById('streamCanvas');
+                this.ctx = this.canvas.getContext('2d');
+                this.isConnected = false;
+                this.frameCount = 0;
+                this.lastFrameTime = 0;
+                this.startTime = 0;
+                this.currentFPS = 0;
+
+                // Frame buffering for smooth playback
+                this.frameBuffer = [];
+                this.maxBufferSize = 5; // Buffer 5 frames for smoothness
+                this.playbackFPS = 30; // Target playback FPS
+                this.playbackInterval = null;
+                this.isPlaying = false;
+                this.bufferDelay = 500; // 500ms initial buffer before playback starts
+
+                this.setupEventListeners();
+            }
+
+            setupEventListeners() {
+                document.getElementById('connectBtn').addEventListener('click', () => this.connect());
+                document.getElementById('disconnectBtn').addEventListener('click', () => this.disconnect());
+            }
+
+            async connect() {
+                const url = document.getElementById('supabaseUrl').value;
+                const key = document.getElementById('supabaseKey').value;
+                const channelName = document.getElementById('channelName').value;
+
+                if (!url || !key || !channelName) {
+                    this.showError('Please fill in all connection fields');
+                    return;
+                }
+
+                try {
+                    this.updateStatus('Connecting to Supabase...', 'waiting');
+
+                    // Create Supabase client
+                    this.supabaseClient = window.supabase.createClient(url, key, {
+                        realtime: {
+                            heartbeatIntervalMs: 2500,
+                        },
+                    });
+
+                    // Create channel
+                    this.channel = this.supabaseClient.channel(channelName, {
+                        config: {
+                            broadcast: { self: false }
+                        }
+                    });
+
+                    // Listen for stream events
+                    this.channel
+                        .on('broadcast', { event: 'stream-init' }, (msg) => {
+                            console.log('Stream initialized:', msg.payload);
+                            this.handleStreamInit(msg.payload);
+                        })
+                        .on('broadcast', { event: 'stream-started' }, (msg) => {
+                            console.log('Stream started:', msg.payload);
+                            this.handleStreamStarted(msg.payload);
+                        })
+                        .on('broadcast', { event: 'video-frame' }, (msg) => {
+                            this.handleVideoFrame(msg.payload);
+                        })
+                        .on('broadcast', { event: 'stream-ended' }, (msg) => {
+                            console.log('Stream ended:', msg.payload);
+                            this.handleStreamEnded(msg.payload);
+                        });
+
+                    // Subscribe to channel
+                    const status = await this.channel.subscribe();
+
+                    if (status === 'SUBSCRIBED') {
+                        this.isConnected = true;
+                        this.updateStatus('Connected - Waiting for stream...', 'connected');
+                        document.getElementById('connectBtn').disabled = true;
+                        document.getElementById('disconnectBtn').disabled = false;
+
+                        // Notify that viewer joined
+                        this.channel.send({
+                            type: 'broadcast',
+                            event: 'viewer-joined',
+                            payload: {
+                                viewerId: 'web-viewer-' + Date.now(),
+                                timestamp: Date.now()
+                            }
+                        });
+                    } else {
+                        throw new Error('Failed to subscribe to channel');
+                    }
+
+                } catch (error) {
+                    console.error('Connection error:', error);
+                    this.showError('Connection failed: ' + error.message);
+                    this.updateStatus('Connection failed', 'disconnected');
+                }
+            }
+
+            disconnect() {
+                if (this.channel && this.isConnected) {
+                    // Notify that viewer left
+                    this.channel.send({
+                        type: 'broadcast',
+                        event: 'viewer-left',
+                        payload: {
+                            viewerId: 'web-viewer',
+                            timestamp: Date.now()
+                        }
+                    });
+
+                    this.supabaseClient.removeChannel(this.channel);
+                }
+
+                this.isConnected = false;
+                this.frameCount = 0;
+                this.updateStatus('Disconnected', 'disconnected');
+                document.getElementById('connectBtn').disabled = false;
+                document.getElementById('disconnectBtn').disabled = true;
+                document.getElementById('streamCanvas').style.display = 'none';
+                document.getElementById('streamInfo').style.display = 'none';
+                this.hideError();
+            }
+
+            handleStreamInit(payload) {
+                console.log('Stream settings:', payload.settings);
+                this.updateStatus('Stream initialized - Ready to receive frames', 'connected');
+            }
+
+            handleStreamStarted(payload) {
+                this.frameCount = 0;
+                this.startTime = Date.now();
+                this.lastFrameTime = Date.now();
+                this.updateStatus('🔴 Live Stream Active - Buffering...', 'connected');
+                document.getElementById('streamCanvas').style.display = 'block';
+                document.getElementById('streamInfo').style.display = 'flex';
+
+                // Clear any existing frames and start fresh
+                this.frameBuffer = [];
+                this.stopPlayback();
+
+                // Start playback after initial buffer delay
+                setTimeout(() => {
+                    this.startPlayback();
+                }, this.bufferDelay);
+            }
+
+            handleVideoFrame(payload) {
+                const { frameData, frameNumber, timestamp, metadata } = payload;
+
+                // Extract base64 data (remove frame marker like Remote ARsistance)
+                const base64Data = frameData.replace('|||FRAME_END|||', '');
+
+                // Create image and add to buffer
+                const img = new Image();
+                img.onload = () => {
+                    // Add frame to buffer with metadata
+                    this.frameBuffer.push({
+                        image: img,
+                        frameNumber: frameNumber,
+                        timestamp: timestamp,
+                        metadata: metadata
+                    });
+
+                    // Limit buffer size (drop oldest frames if buffer is full)
+                    if (this.frameBuffer.length > this.maxBufferSize * 2) {
+                        // If buffer is getting too large, drop older frames
+                        this.frameBuffer = this.frameBuffer.slice(-this.maxBufferSize);
+                        console.log('Buffer overflow - dropping old frames');
+                    }
+
+                    // Update frame count
+                    this.frameCount = frameNumber;
+                };
+
+                // Set image source (add data URL prefix if not present)
+                if (base64Data.startsWith('data:')) {
+                    img.src = base64Data;
+                } else {
+                    img.src = 'data:image/jpeg;base64,' + base64Data;
+                }
+            }
+
+            startPlayback() {
+                if (this.isPlaying) return;
+
+                this.isPlaying = true;
+                this.updateStatus('🔴 Live Stream Active - Playing', 'connected');
+
+                // Start smooth playback at consistent FPS
+                const frameInterval = 1000 / this.playbackFPS;
+
+                this.playbackInterval = setInterval(() => {
+                    this.displayNextFrame();
+                }, frameInterval);
+            }
+
+            stopPlayback() {
+                this.isPlaying = false;
+                if (this.playbackInterval) {
+                    clearInterval(this.playbackInterval);
+                    this.playbackInterval = null;
+                }
+            }
+
+            displayNextFrame() {
+                // Check if we have frames in buffer
+                if (this.frameBuffer.length === 0) {
+                    // Buffer is empty - show buffering message
+                    if (this.isPlaying) {
+                        this.updateStatus('🔴 Live Stream Active - Buffering...', 'waiting');
+                    }
+                    return;
+                }
+
+                // Get the next frame from buffer
+                const frame = this.frameBuffer.shift();
+
+                // Ensure we maintain minimum buffer
+                if (this.frameBuffer.length < 2 && this.isPlaying) {
+                    this.updateStatus('🔴 Live Stream Active - Low Buffer', 'waiting');
+                } else if (this.isPlaying) {
+                    this.updateStatus('🔴 Live Stream Active - Playing', 'connected');
+                }
+
+                // Resize canvas if needed
+                if (this.canvas.width !== frame.image.width || this.canvas.height !== frame.image.height) {
+                    this.canvas.width = frame.image.width;
+                    this.canvas.height = frame.image.height;
+                }
+
+                // Apply smooth rendering
+                this.ctx.imageSmoothingEnabled = true;
+                this.ctx.imageSmoothingQuality = 'high';
+
+                // Draw frame with potential fade transition for extra smoothness
+                this.ctx.globalAlpha = 1.0;
+                this.ctx.drawImage(frame.image, 0, 0);
+
+                // Update stream info
+                this.updateStreamInfo(frame.metadata);
+
+                // Calculate actual FPS
+                const now = Date.now();
+                if (this.lastFrameTime > 0) {
+                    this.currentFPS = Math.round(1000 / (now - this.lastFrameTime));
+                }
+                this.lastFrameTime = now;
+            }
+
+            handleStreamEnded(payload) {
+                this.stopPlayback();
+                this.frameBuffer = [];
+                this.updateStatus('Stream ended', 'waiting');
+                console.log(`Stream completed: ${payload.totalFrames} frames in ${payload.duration}ms`);
+            }
+
+            updateStreamInfo(metadata) {
+                const now = Date.now();
+                const duration = Math.floor((now - this.startTime) / 1000);
+
+                // Calculate FPS
+                if (now - this.lastFrameTime > 0) {
+                    this.currentFPS = Math.round(1000 / (now - this.lastFrameTime));
+                    this.lastFrameTime = now;
+                }
+
+                document.getElementById('frameCount').textContent = `Frames: ${this.frameCount}`;
+                document.getElementById('fps').textContent = `FPS: ${this.currentFPS}`;
+                document.getElementById('quality').textContent = `Quality: ${metadata?.quality || 0}%`;
+                document.getElementById('duration').textContent = `Duration: ${duration}s`;
+            }
+
+            updateStatus(message, type) {
+                const statusPanel = document.getElementById('statusPanel');
+                statusPanel.textContent = message;
+                statusPanel.className = `status ${type}`;
+            }
+
+            showError(message) {
+                const errorPanel = document.getElementById('errorPanel');
+                errorPanel.textContent = message;
+                errorPanel.style.display = 'block';
+            }
+
+            hideError() {
+                document.getElementById('errorPanel').style.display = 'none';
+            }
+        }
+
+        // Initialize viewer when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            new SpectaclesStreamViewer();
+        });
+    </script>
+</body>
+</html>
